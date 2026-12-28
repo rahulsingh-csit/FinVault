@@ -46,13 +46,35 @@ class BankTest {
         assertThrows(IllegalArgumentException.class, () -> bank.deposit(a, BigDecimal.ZERO));
     }
 
-    @Test void httpAndDocs() throws Exception {
+    @Test void authenticationAndAccountIsolation() throws Exception {
         mvc.perform(get("/v3/api-docs")).andExpect(status().isOk());
-        mvc.perform(post("/api/accounts/withdraw").contentType("application/json")
-            .content("{\"accountId\":" + a + ",\"amount\":75}"))
-            .andExpect(status().isOk()).andExpect(jsonPath("$.balance").value(925.0));
-        mvc.perform(post("/api/accounts/deposit").contentType("application/json")
-            .content("{\"accountId\":" + a + ",\"amount\":0.001}"))
-            .andExpect(status().isBadRequest());
+        mvc.perform(get("/api/accounts")).andExpect(status().isUnauthorized());
+        String body = """
+            {"name":"Sample","email":"sample@example.org","password":"Sample-password!"}
+            """;
+        mvc.perform(post("/api/customers").contentType("application/json").content(body))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.token").exists());
+        mvc.perform(post("/api/auth/login").contentType("application/json")
+            .content(body.replace("Sample-password!", "wrong"))).andExpect(status().isUnauthorized());
+        var response = mvc.perform(post("/api/auth/login").contentType("application/json").content(body))
+            .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        var json = new tools.jackson.databind.ObjectMapper();
+        var bearer = "Bearer " + json.readTree(response).get("token").asString();
+        var list = mvc.perform(get("/api/accounts").header("Authorization",bearer))
+            .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        long mine = json.readTree(list).get(0).get("id").asLong();
+        mvc.perform(get("/api/accounts/"+a+"/transactions").header("Authorization",bearer))
+            .andExpect(status().isNotFound());
+        mvc.perform(post("/api/accounts/transfer").header("Authorization",bearer).contentType("application/json")
+            .content("{\"fromAccountId\":"+a+",\"toAccountId\":"+mine+",\"amount\":100}"))
+            .andExpect(status().isNotFound());
+        mvc.perform(post("/api/accounts/deposit").header("Authorization",bearer).contentType("application/json")
+            .content("{\"accountId\":"+mine+",\"amount\":0.001}")).andExpect(status().isBadRequest());
+        mvc.perform(post("/api/accounts/deposit").header("Authorization",bearer).contentType("application/json")
+            .content("{\"accountId\":"+mine+",\"amount\":100}")).andExpect(status().isOk());
+        mvc.perform(post("/api/accounts/transfer").header("Authorization",bearer).contentType("application/json")
+            .content("{\"fromAccountId\":"+mine+",\"toAccountId\":"+a+",\"amount\":100}"))
+            .andExpect(status().isOk());
+        assertEquals(new BigDecimal("1100.00"), bank.get(a).getBalance());
     }
 }

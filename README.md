@@ -2,9 +2,9 @@
 
 **A Java banking simulator that shows what happens when a transfer fails halfway through.**
 
-FinVault exposes eight REST endpoints for customer registration, accounts, deposits, withdrawals, transfers, balances and transaction history. Each transfer writes two ledger entries with one shared reference ID. If the recipient cannot accept the credit, Spring rolls back the sender's debit and the ledger changes together.
+FinVault exposes ten REST endpoints for customer registration, accounts, deposits, withdrawals, transfers, balances and transaction history. Each transfer writes two ledger entries with one shared reference ID. If the recipient cannot accept the credit, Spring rolls back the sender's debit and the ledger changes together.
 
-**Java 17 · Spring Boot 4.2.1 · Spring Data JPA · H2 / MySQL · Maven · JUnit**
+**React 19 · Java 17 · Spring Boot 4.2.1 · Spring Data JPA · H2 / MySQL · Maven · JUnit**
 
 ## A ₹250 transfer
 
@@ -16,13 +16,21 @@ FinVault exposes eight REST endpoints for customer registration, accounts, depos
 
 Try withdrawing ₹300 from Bob's account next. The API returns HTTP 400 and leaves his ₹250 balance unchanged.
 
+## Explore the dashboard
+
+Create a profile with a fictional email and a unique test password. Registration opens your first account. Deposit ₹1,000, choose **New account**, note its number, then switch back to your original account. Transfer ₹250 to the new account and expand each transaction to compare the reference IDs. The dashboard includes a cash flow comparison, theme switch and mobile layout.
+
 ## Run locally
+
+With Docker installed, run `docker build -t finvault .` from the cloned project and then `docker run --rm -p 127.0.0.1:8080:8080 finvault`. Alternatively, build locally with Node.js 24 and the Java tools below.
 
 Install Git and JDK 17 or 21. The Maven wrapper downloads the build tools on first use. The default H2 database starts empty and resets when the app stops.
 
 ~~~sh
 git clone https://github.com/rahulsingh-csit/FinVault.git
 cd FinVault
+npm --prefix frontend ci
+npm --prefix frontend run build
 ~~~
 
 **Windows PowerShell**
@@ -39,7 +47,7 @@ sh mvnw clean test
 sh mvnw spring-boot:run
 ~~~
 
-Open [Swagger UI](http://127.0.0.1:8080/swagger-ui/index.html) or inspect the [OpenAPI specification](http://127.0.0.1:8080/v3/api-docs). To run the transfer automatically, open another PowerShell terminal in the project folder and run `.\demo.ps1`.
+Open [the dashboard](http://127.0.0.1:8080/), [Swagger UI](http://127.0.0.1:8080/swagger-ui/index.html) or inspect the [OpenAPI specification](http://127.0.0.1:8080/v3/api-docs). To run the transfer automatically, open another PowerShell terminal in the project folder and run `.\demo.ps1`.
 
 ## How transfers work
 
@@ -56,7 +64,9 @@ A withdrawal with insufficient funds fails before any money moves. To test a fai
 
 | Method | Path | Purpose |
 |---|---|---|
-| POST | `/api/customers` | Register a customer with a unique email |
+| POST | `/api/customers` | Register a customer and open their first account |
+| POST | `/api/auth/login` | Sign in and obtain a bearer token |
+| GET | `/api/accounts` | List the signed-in customer’s accounts |
 | POST | `/api/accounts` | Open a zero-balance account |
 | GET | `/api/accounts/{id}` | Read the account and owner ID |
 | POST | `/api/accounts/deposit` | Credit an account |
@@ -65,26 +75,15 @@ A withdrawal with insufficient funds fails before any money moves. To test a fai
 | GET | `/api/accounts/{id}/balance` | Check the current balance |
 | GET | `/api/accounts/{id}/transactions` | List entries newest first |
 
-## Try the API in Swagger
+## Authentication and API testing
 
-Expand the endpoint in Swagger, choose Try it out, replace the request body, then Execute. Write down every returned id. These examples assume a fresh H2 run. Replace sample IDs with the returned values if they differ.
+POST to `/api/customers` with a name, email and password (at least 10 characters, up to 72 UTF-8 bytes). Sign in later through `/api/auth/login` with email and password. The server stores BCrypt hashes. The dashboard keeps its 30-minute JWT in memory. Reloading or signing out clears the browser copy. Issued tokens remain valid until expiry unless the key changes.
 
-| Step | Endpoint | Request or expected result |
-|---|---|---|
-|1|POST /api/customers|{"name":"Alice","email":"alice@example.org"}|
-|2|POST /api/customers|{"name":"Bob","email":"bob@example.org"}|
-|3|POST /api/accounts|{"customerId":1}|
-|4|POST /api/accounts|{"customerId":2}|
-|5|POST /api/accounts/deposit|{"accountId":1,"amount":1000}|
-|6|POST /api/accounts/transfer|{"fromAccountId":1,"toAccountId":2,"amount":250}|
-|7|GET /api/accounts/1|Alice has 750|
-|8|GET /api/accounts/2/balance|Bob has 250|
-|9|GET /api/accounts/1/transactions|Find the negative 250 entry|
-|10|GET /api/accounts/2/transactions|Find the matching referenceId with positive 250|
-|11|POST /api/accounts/withdraw|{"accountId":2,"amount":300}|
-|12|GET /api/accounts/2/balance|After HTTP 400 Bob still has 250|
+For local Swagger testing, copy the token from the response into **Authorize**. Other clients should send `Authorization: Bearer <token>`. Account creation uses the authenticated identity. The source account must belong to the caller. Any existing account can receive funds.
 
-For a repeatable demo open demo.ps1, review it and run .\demo.ps1 in a second PowerShell terminal. Each run creates new fictional customers. If scripts are blocked, use Swagger instead.
+## Deploy a disposable demo
+
+[Deploy to Render](https://render.com/deploy?repo=https://github.com/rahulsingh-csit/FinVault) using the included Docker blueprint. Review the free plan before continuing. Swagger is disabled on the blueprint. H2 data disappears on restart or spin-down. The signing key is random at startup unless JWT_SECRET contains a Base64-encoded 32-byte key. Keep signing keys and database credentials out of Git.
 
 ## Persist data with MySQL
 
@@ -119,6 +118,6 @@ After stopping the server run Remove-Item Env:DB_PASSWORD. Do not commit credent
 
 ## Scope
 
-This is a local learning project. Use fictional data and keep the server bound to localhost. Authentication, access control and protection against duplicate retries are outside the current scope. Repeating a successful transfer creates a new transfer.
+Use simulated funds and fictional data only. The server limits writes to 120 per minute and authentication requests to 24 per minute across the instance. Duplicate requests may post twice. This simulator lacks email verification, password recovery, fraud controls and production-grade audit and operational safeguards. Start with a fresh database because legacy profiles have no password.
 
 Built by [Rahul Singh](https://github.com/rahulsingh-csit).

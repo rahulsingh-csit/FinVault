@@ -11,6 +11,10 @@ public class Customer {
     @Column(nullable = false, unique = true)
     public String email;
 
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    private String passwordHash;
+    void setHash(String hash) { passwordHash = hash; }
+    String hash() { return passwordHash; }
     protected Customer() {}
     Customer(String name, String email) {
         this.name = name;

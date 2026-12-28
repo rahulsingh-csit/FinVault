@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: finvault-rahulsingh
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: SPRINGDOC_API_DOCS_ENABLED
+        value: "false"
+      - key: SPRINGDOC_SWAGGER_UI_ENABLED
+        value: "false"

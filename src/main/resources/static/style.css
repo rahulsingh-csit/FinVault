@@ -1,0 +1,400 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  --bg: #f5f7f8;
+  --panel: #fff;
+  --ink: #142b39;
+  --muted: #5a707c;
+  --line: #dce4e6;
+  --accent: #08745e;
+  margin: 0;
+  color: var(--ink);
+  background: var(--bg);
+  font:
+    16px/1.45 "Segoe UI",
+    Arial,
+    sans-serif;
+}
+body.dark {
+  color-scheme: dark;
+  --bg: #0b1821;
+  --panel: #132631;
+  --ink: #f0f6f7;
+  --muted: #afc3cb;
+  --line: #324652;
+  --accent: #59e3b7;
+}
+header,
+.row,
+.brand,
+button,
+summary,
+h3,
+.receipt {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+header,
+.row {
+  justify-content: space-between;
+}
+header {
+  background: var(--panel);
+  padding: 16px 6%;
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  font-size: 23px;
+  letter-spacing: -1px;
+  gap: 7px;
+}
+.brand svg {
+  color: #16b48e;
+  width: 29px;
+  height: 29px;
+}
+.tag,
+i {
+  background: #d9f7eb;
+  color: #08604c;
+}
+.tag {
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 650;
+  padding: 5px 12px;
+}
+main {
+  width: min(92%, 980px);
+  margin: 40px auto 60px;
+}
+.welcome,
+.overview {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 22px;
+}
+.welcome {
+  background: var(--panel);
+  border-radius: 26px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  gap: 0;
+  margin-top: 6vh;
+}
+.poster {
+  padding: 64px 44px;
+  background:
+    radial-gradient(circle at 100% 0, #96ecd0, transparent 62%), #d5eee7;
+  color: #112f39;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.poster p {
+  margin: 0;
+  color: #345963;
+}
+.example {
+  position: relative;
+  margin: 0 0 58px;
+}
+.receipt {
+  background: white;
+  box-shadow: 0 12px 45px #17332a21;
+  position: absolute;
+  right: -14px;
+  bottom: -37px;
+  padding: 14px;
+  border-radius: 16px;
+  font-size: 14px;
+}
+.receipt small {
+  color: #547078;
+}
+.receipt > b {
+  color: #08745e;
+}
+.poster .card {
+  transform: rotate(-4deg);
+}
+.poster h2 {
+  margin: 18px 0 8px;
+  letter-spacing: -0.7px;
+}
+form {
+  display: grid;
+  gap: 18px;
+}
+.login {
+  padding: 54px 44px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  letter-spacing: -1.4px;
+  font-size: clamp(28px, 4vw, 37px);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+h3,
+.actions button {
+  text-transform: capitalize;
+}
+h3 {
+  font-size: 20px;
+  letter-spacing: -0.5px;
+}
+p,
+small {
+  color: var(--muted);
+}
+small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.kicker {
+  color: var(--accent);
+  letter-spacing: 2px;
+  font-size: 11px;
+  font-weight: 750;
+}
+label,
+button,
+select {
+  font-size: 14px;
+  font-weight: 600;
+}
+input,
+button,
+select {
+  border-radius: 12px;
+  color: inherit;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font-family: inherit;
+  padding: 12px 16px;
+  min-width: 0;
+}
+input {
+  display: block;
+  width: 100%;
+  font-size: 16px;
+  padding: 14px;
+  margin-top: 6px;
+}
+button,
+select,
+summary {
+  cursor: pointer;
+}
+button {
+  justify-content: center;
+  gap: 8px;
+}
+button svg {
+  width: 19px;
+  height: 19px;
+}
+button:hover {
+  border-color: var(--accent);
+  filter: brightness(0.94);
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.icon,
+.link {
+  border: none;
+  background: transparent;
+  padding: 8px;
+}
+.link {
+  color: var(--accent);
+}
+.primary,
+.actions button:last-child {
+  background: #08735f;
+  color: white;
+  border: none;
+}
+.primary {
+  padding: 16px;
+}
+.overview {
+  margin: 25px 0 16px;
+}
+.card,
+.box,
+dialog {
+  border-radius: 22px;
+  padding: 28px;
+  display: grid;
+  gap: 22px;
+  min-width: 0;
+}
+.card {
+  background: linear-gradient(120deg, #092438 15%, #124254 62%, #087963);
+  position: relative;
+  color: white;
+  overflow: hidden;
+  box-shadow: 0 14px 25px #0a35451a;
+}
+.card > * {
+  position: relative;
+}
+.card small {
+  color: #c5e0de;
+}
+.card .waves {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #82f5c3;
+  stroke-width: 0.75;
+  opacity: 0.34;
+}
+.card h2 {
+  font-size: clamp(27px, 4vw, 38px);
+  letter-spacing: -1px;
+  overflow-wrap: anywhere;
+}
+.card b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.card span {
+  white-space: nowrap;
+}
+.box,
+dialog {
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.track {
+  height: 9px;
+  background: var(--line);
+  border-radius: 20px;
+  margin-top: 8px;
+  overflow: hidden;
+}
+.track div {
+  height: 100%;
+  border-radius: 20px;
+}
+.actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.actions button {
+  padding: 16px 4px;
+}
+.box:has(details) {
+  gap: 0;
+}
+.box details {
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+}
+.box details:first-of-type {
+  margin-top: 10px;
+}
+summary > b {
+  margin-left: auto;
+}
+i {
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  padding: 9px;
+}
+.out {
+  color: #924607;
+  background: #ffecd9;
+}
+dialog {
+  color: inherit;
+  width: min(92%, 420px);
+}
+dialog:not([open]) {
+  display: none;
+}
+dialog::backdrop {
+  background: #00172988;
+}
+[role="alert"] {
+  color: #c8473c;
+}
+[role="status"] {
+  color: var(--accent);
+  margin: 12px 0;
+}
+@media (max-width: 780px) {
+  .welcome,
+  .overview {
+    grid-template-columns: 1fr;
+  }
+  .poster {
+    display: none;
+  }
+  .welcome {
+    max-width: 470px;
+  }
+  .login,
+  .box,
+  .card,
+  dialog {
+    padding: 22px;
+  }
+  .wrap {
+    flex-wrap: wrap;
+  }
+  .actions {
+    gap: 6px;
+  }
+  .actions button {
+    font-size: 13px;
+    gap: 3px;
+  }
+  .row {
+    gap: 6px;
+  }
+  header {
+    padding: 12px 4%;
+  }
+  main {
+    margin-top: 24px;
+  }
+  .brand {
+    font-size: 20px;
+  }
+  .tag {
+    font-size: 11px;
+    padding: 4px 7px;
+  }
+  summary {
+    font-size: 14px;
+    gap: 8px;
+  }
+  .box {
+    gap: 14px;
+  }
+  summary > b {
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+  summary div {
+    flex-shrink: 0;
+  }
+}
