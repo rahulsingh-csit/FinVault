@@ -8,9 +8,10 @@ RUN npm run build
 FROM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /project
 COPY pom.xml .
+COPY .mvn/render-settings.xml /tmp/render-settings.xml
 COPY src ./src
 COPY --from=ui /project/src/main/resources/static/app.js src/main/resources/static/app.js
-RUN mvn -B -ntp package
+RUN mvn -B -ntp -s /tmp/render-settings.xml package || mvn -B -ntp -U package
 
 FROM eclipse-temurin:17-jre
 WORKDIR /app
