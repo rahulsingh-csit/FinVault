@@ -1,5 +1,7 @@
 # FinVault
 
+**[Live Demo](https://finvault-rahulsingh.onrender.com/)** · Create a profile with a fictional email and a unique test password. Use virtual funds only. The first visit may take a minute, and demo data resets when the server restarts.
+
 **A Java banking simulator that shows what happens when a transfer fails halfway through.**
 
 FinVault exposes ten REST endpoints for customer registration, accounts, deposits, withdrawals, transfers, balances and transaction history. Each transfer writes two ledger entries with one shared reference ID. If the recipient cannot accept the credit, Spring rolls back the sender's debit and the ledger changes together.
